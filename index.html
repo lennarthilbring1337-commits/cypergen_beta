@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sigil — Cyber Tribal Generator</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.3/p5.min.js"></script>
+</head>
+<body>
+
+  <!-- ── Left Panel ───────────────────────────────────────────────────────── -->
+  <aside id="panel-left">
+    <div class="panel-header">
+      <span class="app-title">Generative Art Tool</span>
+      <span class="app-name">Sigil</span>
+    </div>
+
+    <div class="panel-scroll">
+
+      <!-- Presets -->
+      <div class="section">
+        <div class="section-label">Style Presets</div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="Cathedral">Cathedral</button>
+          <button class="preset-btn" data-preset="Cyber Sigil">Cyber Sigil</button>
+          <button class="preset-btn" data-preset="Thorn Relic">Thorn Relic</button>
+          <button class="preset-btn" data-preset="Sacred Tribal">Sacred Tribal</button>
+          <button class="preset-btn" data-preset="Biomech Gothic">Biomech Gothic</button>
+        </div>
+      </div>
+
+      <!-- Generator Controls -->
+      <div class="section">
+        <div class="section-label">Generation</div>
+
+        <div class="control-row">
+          <label>Complexity</label>
+          <input type="range" id="complexity-slider" min="0" max="1" step="0.01" value="0.65">
+          <span class="val-display" id="complexity-val">0.65</span>
+        </div>
+        <div class="control-row">
+          <label>Density</label>
+          <input type="range" id="density-slider" min="0" max="1" step="0.01" value="0.60">
+          <span class="val-display" id="density-val">0.60</span>
+        </div>
+        <div class="control-row">
+          <label>Symmetry</label>
+          <input type="range" id="symmetry-slider" min="0" max="1" step="0.01" value="0.75">
+          <span class="val-display" id="symmetry-val">0.75</span>
+        </div>
+        <div class="control-row">
+          <label>Chaos</label>
+          <input type="range" id="chaos-slider" min="0" max="1" step="0.01" value="0.30">
+          <span class="val-display" id="chaos-val">0.30</span>
+        </div>
+      </div>
+
+      <!-- Seed -->
+      <div class="section">
+        <div class="section-label">Seed</div>
+        <div class="seed-row">
+          <div id="seed-display" title="Click to copy seed">—</div>
+        </div>
+        <div class="seed-row">
+          <input type="number" id="seed-input" placeholder="Enter seed…">
+          <button class="btn btn-secondary" id="btn-seed-apply">Apply</button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="section">
+        <div class="section-label">Generate</div>
+        <button class="btn btn-primary" id="btn-randomize">
+          ↻ &nbsp;Randomize
+        </button>
+        <button class="btn btn-secondary" id="btn-variation">
+          + &nbsp;Add Variation
+        </button>
+      </div>
+
+      <!-- Export -->
+      <div class="section">
+        <div class="section-label">Export</div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="btn-export-png">PNG</button>
+          <button class="btn btn-secondary" id="btn-export-svg">SVG</button>
+        </div>
+      </div>
+
+      <!-- Text Integration -->
+      <div class="section">
+        <div class="section-label">Text Integration</div>
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="text-toggle">
+            <span class="toggle-slider"></span>
+          </label>
+          <label for="text-toggle">Enable text</label>
+        </div>
+
+        <div id="text-panel">
+          <input type="text" id="text-input" placeholder="Word, initials, symbol…" maxlength="40">
+
+          <select id="font-select">
+            <option value="" disabled selected>Choose font…</option>
+          </select>
+
+          <div class="control-row">
+            <label>Distortion</label>
+            <input type="range" id="distortion-slider" min="0" max="1" step="0.01" value="0.30">
+            <span class="val-display" id="distortion-val">0.30</span>
+          </div>
+          <div class="control-row">
+            <label>Fusion</label>
+            <input type="range" id="fusion-slider" min="0" max="1" step="0.01" value="0.50">
+            <span class="val-display" id="fusion-val">0.50</span>
+          </div>
+          <div class="control-row">
+            <label>Visibility</label>
+            <input type="range" id="visibility-slider" min="0" max="1" step="0.01" value="0.80">
+            <span class="val-display" id="visibility-val">0.80</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ── Center Canvas ─────────────────────────────────────────────────────── -->
+  <main id="canvas-area">
+    <div class="canvas-toolbar"></div>
+    <div id="canvas-wrap"></div>
+    <div class="canvas-footer">
+      <span>Cyber Tribal Sigil Generator</span>
+      <span>·</span>
+      <span id="footer-seed">seed: —</span>
+    </div>
+  </main>
+
+  <!-- ── Right Gallery ─────────────────────────────────────────────────────── -->
+  <aside id="panel-right">
+    <div class="gallery-header">History</div>
+    <div id="gallery"></div>
+  </aside>
+
+  <!-- Generator modules (order matters — dependencies first) -->
+  <script src="js/SeededRandom.js"></script>
+  <script src="js/generators/SpineGenerator.js"></script>
+  <script src="js/generators/SpikeGenerator.js"></script>
+  <script src="js/generators/OrnamentGenerator.js"></script>
+  <script src="js/generators/SigilGenerator.js"></script>
+  <script src="js/generators/MicroDetailGenerator.js"></script>
+  <script src="js/generators/TextIntegrator.js"></script>
+  <script src="js/SVGExporter.js"></script>
+  <script src="js/SigilSketch.js"></script>
+
+  <!-- UI init after sketch is ready -->
+  <script src="js/UIControls.js"></script>
+  <script>
+    // Defer UI init until p5 setup runs
+    window.addEventListener('load', () => {
+      // Wait one tick for p5 setup to complete
+      setTimeout(() => {
+        const ui = new UIControls(window.sigilSketch);
+
+        // Sync footer seed display on randomize
+        const origRandomize = window.sigilSketch.randomize.bind(window.sigilSketch);
+        window.sigilSketch.randomize = () => {
+          origRandomize();
+          setTimeout(() => {
+            const sd = document.getElementById('footer-seed');
+            if (sd) sd.textContent = 'seed: ' + window.sigilSketch.getSeed();
+          }, 50);
+        };
+
+        // Initial seed display
+        setTimeout(() => {
+          const sd = document.getElementById('seed-display');
+          const sf = document.getElementById('footer-seed');
+          const seed = window.sigilSketch.getSeed();
+          if (sd) sd.textContent = seed;
+          if (sf) sf.textContent = 'seed: ' + seed;
+        }, 200);
+      }, 100);
+    });
+  </script>
+
+</body>
+</html>
